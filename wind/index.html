@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>拧发条 · 把心意拧进去</title><style>
+body{font-family:sans-serif;background:#fdf8ee;color:#4a3a20;text-align:center;margin:0;padding:24px 16px}
+h1{font-size:20px} p{color:#8a744e;font-size:14px;line-height:1.6}
+#key{font-size:110px;background:none;border:none;cursor:pointer;transition:transform .35s cubic-bezier(.3,1.6,.5,1);line-height:1;padding:10px}
+#count{font-size:44px;font-weight:bold;color:#b8860b;margin:6px 0}
+input{width:92%;max-width:420px;padding:10px;border:1px solid #d8c9a3;border-radius:10px;font-size:13px}
+button.go{background:#b8860b;color:#fff;border:none;padding:12px 26px;border-radius:999px;font-size:16px;margin-top:14px;cursor:pointer}
+#out{display:none;margin-top:18px;word-break:break-all;background:#fff;border:1px dashed #b8860b;border-radius:12px;padding:14px;font-size:13px;max-width:440px;margin-left:auto;margin-right:auto}
+</style></head><body>
+<h1>🔑 先给卡片上发条</h1>
+<p>点下面的发条，每点一下拧一圈。<br>你拧了几圈，对方打开卡片时都看得见——心意是被看到的。</p>
+<button id="key" aria-label="拧发条">🗝️</button>
+<div id="count">0 圈</div>
+<p>把这张卡的链接粘贴到下面（或从定制链接进入时已自动带入）：</p>
+<input id="cardUrl" placeholder="https://…/christmas/ 对方的专属卡链接">
+<br><button class="go" id="gen">生成带心意的专属链接</button>
+<div id="out"><div id="link"></div><br><button class="go" id="copy">复制链接</button></div>
+<script>
+var n = 0, rot = 0;
+var q = new URLSearchParams(location.search);
+if (q.get('card')) document.getElementById('cardUrl').value = q.get('card');
+var actx = null;
+function tick(){
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'square'; o.frequency.value = 1900;
+    g.gain.setValueAtTime(0.06, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.07);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.08);
+  }catch(e){}
+}
+document.getElementById('key').addEventListener('click', function(){
+  n++; rot += 120;
+  this.style.transform = 'rotate(' + rot + 'deg)';
+  document.getElementById('count').textContent = n + ' 圈';
+  tick();
+});
+document.getElementById('gen').addEventListener('click', function(){
+  var base = document.getElementById('cardUrl').value.trim();
+  if (!base) { alert('先粘贴卡片链接'); return; }
+  if (n < 1) { alert('先拧几圈发条再生成'); return; }
+  var url = base + (base.indexOf('?') >= 0 ? '&' : '?') + 'w=' + n;
+  document.getElementById('link').textContent = url;
+  document.getElementById('out').style.display = 'block';
+  document.getElementById('copy').onclick = function(){
+    navigator.clipboard && navigator.clipboard.writeText(url);
+    this.textContent = '已复制，去发给 TA 吧';
+  };
+});
+</script></body></html>
